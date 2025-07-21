@@ -6,7 +6,7 @@ import os
 
 st.set_page_config(page_title="Mini Zoho Analytics", layout="wide")
 st.title("📊 Mini Zoho Analytics Replica")
-st.write("Upload data, filter, build dashboards, and save your layouts.")
+st.write("Upload data, filter, build dashboards, add formula columns, and save your layouts.")
 
 if not os.path.exists("saved_views"):
     os.makedirs("saved_views")
@@ -43,6 +43,43 @@ if uploaded_file:
             (float(min_val), float(max_val))
         )
         df = df[df[col].between(selected_range[0], selected_range[1])]
+
+    st.subheader("🧮 Add Formula Column")
+    with st.expander("Add New Formula Column"):
+        new_col_name = st.text_input("New Column Name")
+        formula_input = st.text_input("Enter formula using column names (e.g., Revenue * 0.1)")
+        if st.button("Add Formula Column"):
+            try:
+                df[new_col_name] = pd.eval(formula_input, local_dict={'df': df, **{col: df[col] for col in df.columns}})
+                st.success(f"Column '{new_col_name}' added successfully!")
+            except Exception as e:
+                st.error(f"Error in formula: {e}")
+
+    st.subheader("🧮 Add Aggregate Formula KPI")
+    with st.expander("Add Aggregate KPI"):
+        agg_formula = st.text_input("Enter aggregate formula (e.g., SUM(Revenue), AVG(Sessions))")
+        if st.button("Calculate KPI"):
+            try:
+                if agg_formula.startswith("SUM(") and agg_formula.endswith(")"):
+                    col = agg_formula[4:-1]
+                    value = df[col].sum()
+                elif agg_formula.startswith("AVG(") and agg_formula.endswith(")"):
+                    col = agg_formula[4:-1]
+                    value = df[col].mean()
+                elif agg_formula.startswith("MAX(") and agg_formula.endswith(")"):
+                    col = agg_formula[4:-1]
+                    value = df[col].max()
+                elif agg_formula.startswith("MIN(") and agg_formula.endswith(")"):
+                    col = agg_formula[4:-1]
+                    value = df[col].min()
+                else:
+                    st.error("Unsupported formula format.")
+                    value = None
+
+                if value is not None:
+                    st.metric(label=f"KPI: {agg_formula}", value=f"{value:,.2f}")
+            except Exception as e:
+                st.error(f"Error calculating KPI: {e}")
 
     st.subheader("📊 KPI Summary")
     col1, col2, col3 = st.columns(3)
@@ -91,10 +128,7 @@ if uploaded_file:
             with open(f"saved_views/{view_name}.json", "r") as f:
                 config = json.load(f)
             st.info(f"Loaded view: {config}")
-            # Optional: Programmatically update selectboxes using session state
         except FileNotFoundError:
             st.error("View not found. Please check the name.")
 else:
     st.info("👈 Upload a CSV file to get started.")
-
-
