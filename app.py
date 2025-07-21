@@ -48,3 +48,55 @@ if uploaded_file:
             st.plotly_chart(fig, use_container_width=True)
 else:
     st.info("👈 Upload a CSV file to get started.")
+
+#---------------------------------
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+
+st.title("Zoho Analytics Replica - Phase 2 Filters")
+
+# Upload CSV
+uploaded_file = st.file_uploader("Upload your CSV file", type=["csv"])
+
+if uploaded_file:
+    df = pd.read_csv(uploaded_file)
+
+    st.subheader("Raw Data")
+    st.dataframe(df)
+
+    # --- FILTERS ---
+    st.sidebar.header("Filters")
+
+    # Example Date Filter
+    if 'Date' in df.columns:
+        df['Date'] = pd.to_datetime(df['Date'], errors='coerce')
+        min_date, max_date = df['Date'].min(), df['Date'].max()
+        date_range = st.sidebar.date_input("Select Date Range", [min_date, max_date])
+        if isinstance(date_range, list) and len(date_range) == 2:
+            df = df[(df['Date'] >= pd.to_datetime(date_range[0])) & (df['Date'] <= pd.to_datetime(date_range[1]))]
+
+    # Example Category Filter
+    for col in df.select_dtypes(include='object').columns:
+        unique_values = df[col].dropna().unique()
+        selected_values = st.sidebar.multiselect(f"Select {col}", unique_values, default=unique_values)
+        df = df[df[col].isin(selected_values)]
+
+    # Example Numeric Filter
+    for col in df.select_dtypes(include='number').columns:
+        min_val, max_val = df[col].min(), df[col].max()
+        selected_range = st.sidebar.slider(f"Select {col} Range", float(min_val), float(max_val), (float(min_val), float(max_val)))
+        df = df[df[col].between(selected_range[0], selected_range[1])]
+
+    st.subheader("Filtered Data")
+    st.dataframe(df)
+
+    # Sample Plot
+    st.subheader("Sample Plot")
+    numeric_cols = df.select_dtypes(include='number').columns.tolist()
+    if len(numeric_cols) >= 2:
+        x_axis = st.selectbox("X-axis", numeric_cols, index=0)
+        y_axis = st.selectbox("Y-axis", numeric_cols, index=1)
+        fig = px.scatter(df, x=x_axis, y=y_axis, title=f"{y_axis} vs {x_axis}")
+        st.plotly_chart(fig, use_container_width=True)
+
