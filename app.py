@@ -79,7 +79,11 @@ for col in df.select_dtypes(include='number').columns:
     # 6️⃣ Chart Builder
     # ----------------------------
     st.subheader("📈 Build Your Chart")
-    chart_type = st.selectbox("Select Chart Type", ["Bar", "Line", "Pie", "Scatter"])
+    chart_type = st.selectbox(
+    "Select Chart Type",
+    ["Bar", "Line", "Pie", "Scatter"],
+    key="chart_type_selectbox"
+)
 
     numeric_columns = df.select_dtypes(include='number').columns.tolist()
     all_columns = df.columns.tolist()
