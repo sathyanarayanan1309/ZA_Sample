@@ -44,10 +44,19 @@ if uploaded_file:
         df = df[df[col].isin(selected_values)]
 
     # Numeric Filters
-    for col in df.select_dtypes(include='number').columns:
-        min_val, max_val = df[col].min(), df[col].max()
-        selected_range = st.sidebar.slider(f"{col} Range", float(min_val), float(max_val), (float(min_val), float(max_val)))
-        df = df[df[col].between(selected_range[0], selected_range[1])]
+   # Numeric Filters
+for col in df.select_dtypes(include='number').columns:
+    min_val, max_val = df[col].min(), df[col].max()
+    if pd.isna(min_val) or pd.isna(max_val) or min_val == max_val:
+        st.sidebar.write(f"Skipping {col} (no range for slider)")
+        continue
+    selected_range = st.sidebar.slider(
+        f"{col} Range",
+        float(min_val),
+        float(max_val),
+        (float(min_val), float(max_val))
+    )
+    df = df[df[col].between(selected_range[0], selected_range[1])]
 
     # ----------------------------
     # 4️⃣ KPI Cards
