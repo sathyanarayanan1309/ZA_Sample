@@ -96,5 +96,5 @@ if uploaded_file:
             st.error("View not found. Please check the name.")
 else:
     st.info("👈 Upload a CSV file to get started.")
-``` 
+
 
