@@ -45,7 +45,7 @@ if uploaded_file:
 
     # Numeric Filters
    # Numeric Filters
-for col in df.select_dtypes(include='number').columns:
+    for col in df.select_dtypes(include='number').columns:
     min_val, max_val = df[col].min(), df[col].max()
     if pd.isna(min_val) or pd.isna(max_val) or min_val == max_val:
         st.sidebar.write(f"Skipping {col} (no range for slider)")
